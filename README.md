@@ -1,4 +1,4 @@
-# GIZIN FLEET 拡張見本・不具合報告窓口（fleet-examples）
+# GIZIN FLEET
 
 このリポジトリは、**GIZIN FLEET** の上で動く業務テンプレート・カスタムアプリの見本（MIT License）と、不具合報告を受け付ける Issue 窓口です。
 
