@@ -1,0 +1,75 @@
+{
+  "contract_version": 2,
+  "template_id": "fleet-example-back-office-v1",
+  "template_version": "1.0.0",
+  "name": "定型の事務処理を行う",
+  "description": "定めた手順で事務処理を行い、別のAI社員が元資料と結果を照合する。",
+  "when_to_use": "入力・処理手順・成果物が決まっている事務作業を頼む時。 作業担当と検品担当には別々のAI社員のIDを指定する。",
+  "owner": "{operator}",
+  "controller": "{operator}",
+  "required_parameters": [
+    "slug",
+    "request",
+    "work_path",
+    "operator",
+    "reviewer"
+  ],
+  "allowed_scope": {
+    "paths": [
+      "{work_path}"
+    ]
+  },
+  "nodes": {
+    "process": {
+      "type": "decision",
+      "name": "手順に沿って事務処理する",
+      "worker": "{operator}",
+      "work_items": [
+        "依頼「{request}」の元資料と手順を確かめ、処理結果を {work_path} にまとめる。例外と保留を記録する。"
+      ],
+      "completion_criteria": [
+        "処理済み・保留の件数と対象範囲が分かり、完了文から成果物にたどれる。"
+      ]
+    },
+    "review": {
+      "type": "decision",
+      "name": "元資料と結果を照合する",
+      "worker": "{reviewer}",
+      "work_items": [
+        "処理結果を元資料と手順に照合し、対象漏れ、二重処理、値の不一致、未記録の例外がないか確かめる。"
+      ],
+      "completion_criteria": [
+        "未説明の不一致が0件なら、照合した件数と例外の内訳を完了文に添える。"
+      ],
+      "independent_verification": true,
+      "pitfalls": [
+        "作業を担当したAI社員とは別のAI社員が検品する。担当が重複したら合格にせず、持ち主に担当の変更を依頼する。",
+        "不合格なら不一致と根拠を添えて gaia card fail を使う。担当の代わりに修正しない。"
+      ]
+    }
+  },
+  "start": "process",
+  "edges": [
+    {
+      "from": "process",
+      "when": {
+        "on": "done"
+      },
+      "to": "review"
+    },
+    {
+      "from": "review",
+      "when": {
+        "on": "done"
+      },
+      "to": "end"
+    },
+    {
+      "from": "review",
+      "when": {
+        "on": "fail"
+      },
+      "to": "process"
+    }
+  ]
+}

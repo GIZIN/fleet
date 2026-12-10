@@ -1,0 +1,94 @@
+{
+  "contract_version": 2,
+  "template_id": "fleet-example-implementation-v1",
+  "template_version": "1.0.0",
+  "name": "小さな機能を実装する",
+  "description": "要件を合否の出る条件に整理して実装し、別のAI社員が試験する。",
+  "when_to_use": "変更する機能と作業範囲が決まっている時。 作業担当と検品担当には別々のAI社員のIDを指定する。",
+  "owner": "{planner}",
+  "controller": "{planner}",
+  "required_parameters": [
+    "slug",
+    "request",
+    "work_path",
+    "planner",
+    "implementer",
+    "reviewer"
+  ],
+  "allowed_scope": {
+    "paths": [
+      "{work_path}"
+    ]
+  },
+  "nodes": {
+    "plan": {
+      "type": "decision",
+      "name": "要件と確かめ方を整理する",
+      "worker": "{planner}",
+      "work_items": [
+        "依頼「{request}」を、作るもの・対象範囲 {work_path}・合格とする条件に整理する。"
+      ],
+      "completion_criteria": [
+        "完了文に期待する動作と再現可能な確認手順がある。"
+      ]
+    },
+    "implement": {
+      "type": "decision",
+      "name": "合意した要件を実装する",
+      "worker": "{implementer}",
+      "work_items": [
+        "要件に沿って {work_path} を実装する。対象の動作を試し、変更箇所と試験の実行結果を記録する。"
+      ],
+      "completion_criteria": [
+        "対象の動作が要件に合い、完了文から変更箇所と実行結果を確認できる。"
+      ]
+    },
+    "review": {
+      "type": "decision",
+      "name": "別のAI社員が試験する",
+      "worker": "{reviewer}",
+      "work_items": [
+        "要件と差分を照合し、確かめ方に沿って試験する。既存の使い方への影響も確かめる。"
+      ],
+      "completion_criteria": [
+        "期待結果との不一致が0件なら、試験のコマンドまたは操作手順と観測結果を完了文に添える。"
+      ],
+      "independent_verification": true,
+      "pitfalls": [
+        "作業を担当したAI社員とは別のAI社員が検品する。担当が重複したら合格にせず、持ち主に担当の変更を依頼する。",
+        "不合格なら不一致と根拠を添えて gaia card fail を使う。担当の代わりに修正しない。"
+      ]
+    }
+  },
+  "start": "plan",
+  "edges": [
+    {
+      "from": "plan",
+      "when": {
+        "on": "done"
+      },
+      "to": "implement"
+    },
+    {
+      "from": "implement",
+      "when": {
+        "on": "done"
+      },
+      "to": "review"
+    },
+    {
+      "from": "review",
+      "when": {
+        "on": "done"
+      },
+      "to": "end"
+    },
+    {
+      "from": "review",
+      "when": {
+        "on": "fail"
+      },
+      "to": "implement"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "app_id": "gantt",
+  "name": "ガント",
+  "entry": {
+    "label": "ガント",
+    "icon": "/apps/gantt/icon.svg",
+    "icons": {
+      "glass": "/apps/gantt/icon-glass.svg",
+      "tint": "/apps/gantt/icon-tint.svg",
+      "solid": "/apps/gantt/icon-solid.svg"
+    }
+  },
+  "note": "entry は index.html。画面は既存の /api/app-results/gantt から、その会社の app-results/gantt.json にある計画をまとめて読む。"
+}

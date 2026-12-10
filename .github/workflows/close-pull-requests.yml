@@ -1,0 +1,21 @@
+name: Close Pull Requests
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  close-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment and close Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh pr comment "$PR_NUMBER" --repo "$REPO" --body "ありがとうございます。このリポジトリでは Pull Request を受け付けていません。不具合や改善のご提案は Issue でお知らせください。修正は当社で行い、このリポジトリへ反映します。"
+          gh pr close "$PR_NUMBER" --repo "$REPO"

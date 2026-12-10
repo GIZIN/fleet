@@ -1,0 +1,95 @@
+name: 不具合報告（GIZIN FLEET 本体・公開見本）
+description: 手を入れていない GIZIN FLEET 本体、または本リポジトリの公開見本で再現する不具合を報告します（個別質問サポートは対象外です）。
+title: "[不具合] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 投稿前に必ずご確認ください
+
+        1. **受付対象（個別質問サポートは対象外・本体および未改変見本の不具合のみ）**
+           - この窓口で受け付けるのは、**手を入れていない GIZIN FLEET 本体の不具合**（および本リポジトリが配布する未改変の公開見本の不具合・改善提案）のみです。
+           - **個別の使い方のご質問・業務設計や導入のご相談・お客様が独自に作成または改変されたテンプレート／カスタムアプリの調査（個別質問サポート）は対象外です。** 対象外の投稿には `question-out-of-scope` ラベルを付与し、回答せずクローズします。仕様や設定手順は [公式ドキュメント](https://gizin.ai/docs) をご確認ください。
+           - Issue に書かれたコードをそのまま取り込むことはありません。修正は当社が行います。
+
+        2. **公開の場に関する注意（社名・顧客情報・機密ログは書かないでください）**
+           - **ここはインターネット上に一般公開される場です。社名・顧客情報・機密ログは絶対に書かないでください。**
+           - ログや画面を貼る時は、社名・氏名・メールアドレス・顧客の情報・機密ログ・パスワードや API キーなどの認証情報・社内のファイルパスを消してから投稿してください。認証情報などが書かれていた場合、当社が該当部分を削除することがあります。
+
+  - type: dropdown
+    id: target
+    attributes:
+      label: 対象区分
+      description: 不具合が発生している対象を選んでください（独自に作成・改変したテンプレートやアプリは対象外です）。
+      options:
+        - GIZIN FLEET 本体
+        - 公開見本（apps/fleet-workflow-examples）
+        - 公開見本（apps/gantt）
+    validations:
+      required: true
+
+  - type: input
+    id: fleet_version
+    attributes:
+      label: GIZIN FLEET の版（バージョン）
+      description: メニューの「GIZIN FLEET」›「GIZIN FLEET について」に表示される版番号を入力してください。
+      placeholder: "2026.12.09.33"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - macOS (Apple Silicon)
+        - Windows (x64)
+        - その他（OS バージョン欄に記載）
+    validations:
+      required: true
+
+  - type: input
+    id: os_version
+    attributes:
+      label: OS のバージョン
+      placeholder: "macOS 15.2 / Windows 11 24H2"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      description: 問題が発生するまでの操作手順を番号付きで記載してください。
+      placeholder: |
+        1. GIZIN FLEET を起動し、「テンプレート」画面を開く
+        2. 「業務」タブを押す
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 実際に起きたこと・エラー表示
+      description: 画面の表示やエラーメッセージを記載してください（社名・顧客情報・機密ログ・認証情報・社内ファイルパスは必ず伏せるか削除してください）。
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 本来期待される動作
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: preflight_checks
+    attributes:
+      label: 投稿前の確認事項
+      options:
+        - label: 公開の場であることを理解し、社名・氏名・顧客情報・機密ログ・認証情報（API キー等）・社内ファイルパスが含まれていないことを確認しました。
+          required: true
+        - label: 個別の使い方質問や導入相談ではなく、手を入れていない GIZIN FLEET 本体（または本リポジトリの未改変の公開見本）の不具合報告であることを確認しました。
+          required: true

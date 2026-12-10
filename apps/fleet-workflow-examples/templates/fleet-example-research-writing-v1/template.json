@@ -1,0 +1,94 @@
+{
+  "contract_version": 2,
+  "template_id": "fleet-example-research-writing-v1",
+  "template_version": "1.0.0",
+  "name": "調査から記事を作る",
+  "description": "一次資料を調べて記事を書き、別のAI社員が事実と表現を確認する。",
+  "when_to_use": "テーマ・読者・記事の目標が決まっている時。 作業担当と検品担当には別々のAI社員のIDを指定する。",
+  "owner": "{researcher}",
+  "controller": "{researcher}",
+  "required_parameters": [
+    "slug",
+    "request",
+    "work_path",
+    "researcher",
+    "writer",
+    "reviewer"
+  ],
+  "allowed_scope": {
+    "paths": [
+      "{work_path}"
+    ]
+  },
+  "nodes": {
+    "research": {
+      "type": "decision",
+      "name": "根拠を調べる",
+      "worker": "{researcher}",
+      "work_items": [
+        "依頼「{request}」について一次資料を調べ、主張ごとに出典と確認できた事実をまとめる。根拠の置き場を {work_path} に用意する。"
+      ],
+      "completion_criteria": [
+        "主要な主張に出典があり、未確認の項目が分かる。完了文に根拠の置き場を添える。"
+      ]
+    },
+    "write": {
+      "type": "decision",
+      "name": "記事を書く",
+      "worker": "{writer}",
+      "work_items": [
+        "調査の成果を読み、依頼「{request}」の読者に向けて記事を {work_path} に作る。事実と解釈を分け、参照した出典を添える。"
+      ],
+      "completion_criteria": [
+        "読み手に渡せる原稿があり、主な事実を出典までたどれる。完了文に原稿の場所を添える。"
+      ]
+    },
+    "review": {
+      "type": "decision",
+      "name": "事実と表現を検品する",
+      "worker": "{reviewer}",
+      "work_items": [
+        "原稿の事実・数字・引用を出典と照合し、依頼「{request}」の読者と用途に合った表現か確かめる。"
+      ],
+      "completion_criteria": [
+        "事実・出典・表現の不一致が0件なら、確認した箇所と原稿への参照を完了文に添える。"
+      ],
+      "independent_verification": true,
+      "pitfalls": [
+        "作業を担当したAI社員とは別のAI社員が検品する。担当が重複したら合格にせず、持ち主に担当の変更を依頼する。",
+        "不合格なら不一致と根拠を添えて gaia card fail を使う。担当の代わりに修正しない。"
+      ]
+    }
+  },
+  "start": "research",
+  "edges": [
+    {
+      "from": "research",
+      "when": {
+        "on": "done"
+      },
+      "to": "write"
+    },
+    {
+      "from": "write",
+      "when": {
+        "on": "done"
+      },
+      "to": "review"
+    },
+    {
+      "from": "review",
+      "when": {
+        "on": "done"
+      },
+      "to": "end"
+    },
+    {
+      "from": "review",
+      "when": {
+        "on": "fail"
+      },
+      "to": "write"
+    }
+  ]
+}

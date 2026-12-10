@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ガント</title>
+<link rel="stylesheet" href="/fleet-ui/css/base.css">
+<link rel="stylesheet" href="/fleet-ui/css/type.css">
+<script>
+  if (localStorage.getItem('gaia-theme') === 'paper') document.documentElement.dataset.theme = 'paper'
+</script>
+<link rel="stylesheet" href="app.css">
+<script src="vendor/vis-timeline-graph2d.min.js"></script>
+</head>
+<body>
+<!-- 1段目「アプリ ／ ガント」は FLEET が描く。ここは見出しと説明から -->
+<main id="app">
+  <section class="panel"><p class="msg">読み込み中…</p></section>
+</main>
+<dialog id="detail" class="panel dlg" aria-labelledby="detail-title"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

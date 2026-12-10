@@ -1,0 +1,297 @@
+/* ガントの画面。色・文字は FLEET の値（/fleet-ui/css/base.css と type.css の変数）だけを使う。
+   寸法と色の決まりは design/build_mock.py（計画）と design/build_top.py（TOP）が正。vis-timeline の既定の見た目はここで FLEET の値へ上書きする。 */
+body{margin:0;background:var(--bg);color:var(--text)}
+main{max-width:var(--page-w-wide);margin:0 auto;padding:22px 24px 96px}
+h1{font-size:var(--type-heading-md);font-weight:600;margin:0 0 4px}
+.lead{color:var(--sub);font-size:var(--type-body);margin:0 0 20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px}
+h2{font-size:var(--type-heading-sm);font-weight:600;margin:0 0 10px}
+
+/* 決める人が決める日（見出しは顔＋「<名前>が決める日」） */
+.rep-h{display:flex;align-items:center;gap:8px}
+.rep-h .face{width:24px;height:24px}
+.rep-list{list-style:none;margin:0;padding:0}
+.rep-list li{display:flex;gap:12px;align-items:baseline;padding:6px 0}
+.rep-list li+li{border-top:1px solid var(--line)}
+.rep-list .dia{width:10px;height:10px;background:var(--go);transform:rotate(45deg);flex:none;align-self:center}
+.rep-list .day{font-size:var(--type-list-title);font-weight:600;color:var(--go);font-variant-numeric:tabular-nums;min-width:5.6em}
+.rep-list a{color:var(--text);text-decoration:none;font-weight:600;cursor:pointer}
+.rep-list .left{margin-left:auto;color:var(--sub);font-size:var(--type-meta);white-space:nowrap}
+
+/* 凡例 */
+.glegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 12px;font-size:var(--type-meta);color:var(--sub);padding:0 16px;list-style:none}
+.glegend li{display:flex;align-items:center;gap:6px}
+.glegend .sw{width:22px;height:12px;border-radius:3px;box-sizing:border-box;border:1px solid;position:relative}
+.glegend .sw.dia{width:10px;height:10px;transform:rotate(45deg);border-radius:1px}
+.glegend .face{width:18px;height:18px;margin-right:2px}
+/* 1日の列の幅のスライダー（凡例の行の右端） */
+.glegend .zoom{margin-left:auto;gap:8px}
+.glegend .zoom input{width:150px;margin:0;accent-color:var(--link);cursor:pointer}
+
+/* TOP（計画の一覧） */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.plans>div{display:flex;flex-direction:column}
+.plan{display:block;color:var(--text);text-decoration:none;margin:0;transition:border-color .15s}
+.plan:hover{border-color:var(--faint)}
+.plan.bad .when{color:var(--blocked)}
+.plan h2{font-size:var(--type-list-title);margin:0 0 2px;line-height:1.4}
+.when{font-size:var(--type-meta);color:var(--sub);margin:0 0 12px}
+/* 状況を聞く。FLEET の .btn.ghost と同じ地・線・角。一覧ではカード（<a>）の外からカードの右上に重ね、題名と期間の右に場所を空けておく */
+.ask{font:inherit;font-size:var(--type-meta);font-weight:var(--fw-strong);min-height:30px;padding:0 12px;border-radius:8px;cursor:pointer;white-space:nowrap;
+  background:var(--go-dim);color:var(--go);border:1px solid var(--go);transition:background-color .15s,border-color .15s,color .15s}
+/* 押せる時は FLEET の強調の ghost（.btn.ghost.procfilter）と同じ地・線・文字。ホバーで地を濃くし、文字を本文の色にする */
+.ask:hover:not(:disabled){background:color-mix(in srgb,var(--go) 26%,transparent);color:var(--text)}
+.ask:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+/* 押せない時は今までの薄い ghost（地なし・細い線・薄い文字） */
+.ask:disabled{cursor:default;background:transparent;color:var(--sub);border-color:var(--line);font-weight:var(--fw-body);opacity:.55}
+.ask[aria-busy]{cursor:progress}
+.pcell{position:relative}
+.pcell>.ask{position:absolute;top:12px;right:12px}
+.pcell .plan h2,.pcell .plan .when{padding-right:96px}
+/* 計画画面の上部: 見出しの右にボタン。押せない時は理由をボタンの左に出す */
+.ptitle{display:flex;align-items:flex-start;gap:8px 16px;flex-wrap:wrap}
+.ptitle h1{flex:1 1 240px}
+.ask-box{display:inline-flex;align-items:center;gap:10px;margin-left:auto}
+.ask-why{font-size:var(--type-meta);color:var(--sub)}
+.ask-why:empty{display:none}
+.mini{margin-bottom:12px}
+.mini svg{width:100%;height:31px;display:block}
+.m-plan{fill:var(--rb-edge)}
+.m-doing{fill:var(--run)}
+.m-done{fill:color-mix(in srgb,var(--done) 70%,transparent)}
+.m-late{fill:var(--blocked)}
+.m-today{stroke:var(--text);stroke-width:1.5;opacity:.6;vector-effect:non-scaling-stroke}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:var(--type-meta);color:var(--sub)}
+.prog{width:56px;height:4px;border-radius:2px;background:var(--panel3);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--done)}
+.cnt{font-variant-numeric:tabular-nums;margin-left:-6px}
+.foot .late{color:var(--blocked);border:1px solid var(--blocked);border-radius:10px;padding:0 8px}
+/* 背景画像ありの時だけ小札のガラスの地を敷く（値は base.css に無いので、カスタムアプリのガラス見本の --field を写す） */
+:root[data-bg] .foot .late{background:rgba(255,255,255,.07)}
+:root[data-bg][data-theme="paper"] .foot .late{background:rgba(255,255,255,.62)}
+.next{display:flex;align-items:center;gap:6px;flex-basis:100%;min-width:0}
+.next .face{width:18px;height:18px}
+.next b{color:var(--go);font-weight:600;white-space:nowrap}
+.next em{font-style:normal;margin-left:auto;white-space:nowrap}
+details.fin>summary{cursor:pointer;color:var(--sub);font-size:var(--type-body);padding:8px 0;list-style:none}
+details.fin>summary::before{content:"▸ ";color:var(--faint)}
+details.fin[open]>summary::before{content:"▾ "}
+.fin .plan{opacity:.7}
+.back{display:inline-flex;align-items:center;min-height:36px;margin:-8px 0 4px;font-size:var(--type-meta);color:var(--link);text-decoration:none;cursor:pointer}
+.back::before{content:"← "}
+
+/* 状態の表示 */
+.msg{margin:0}
+.msg+.msg{margin-top:4px}
+.msg.sub{color:var(--sub)}
+.panel.bad{border-color:var(--blocked)}
+.panel.bad .msg:first-child{color:var(--blocked)}
+.errs{margin:8px 0 0;padding-left:1.2em;font-size:var(--type-body)}
+/* カードとの結び（作り終わった時の確認） */
+.panel.links.bad .msg:first-child{color:inherit}
+.panel.links .drift-h{color:var(--blocked)}
+.panel.links a{color:var(--link);cursor:pointer}
+.gcap{font-size:var(--type-meta);color:var(--sub);margin:8px 16px 0}
+
+/* ガントの枠 */
+.gpanel{padding:16px 0 8px}
+.gpanel>h2{padding:0 16px}
+#gantt{--dw:21px}
+/* 線表の下のつまみ（ふつうの横スクロールバー）。左端は担当者の列の幅だけずらす（app.js の syncStrip）。
+   色は FLEET のスクロールバーの値のまま、溝だけ見えるようにする */
+.gscroll{height:14px;box-sizing:border-box;overflow-x:scroll;overflow-y:hidden;margin:2px 0 0;scrollbar-color:var(--scroll-thumb) var(--panel2)}
+.gscroll>div{height:1px}
+
+/* vis-timeline を FLEET の値に */
+#gantt .vis-timeline{border:0;border-top:1px solid var(--line);font:inherit;color:var(--text);cursor:grab}
+#gantt .vis-panel.vis-center,#gantt .vis-panel.vis-left,#gantt .vis-panel.vis-right,#gantt .vis-panel.vis-top,#gantt .vis-panel.vis-bottom{border-color:var(--line)}
+#gantt .vis-panel.vis-left{background:var(--panel)}
+#gantt .vis-panel .vis-shadow{box-shadow:none}
+#gantt .vis-labelset .vis-label{color:var(--text);border-bottom:1px solid var(--line)}
+#gantt .vis-foreground .vis-group{border-bottom:1px solid var(--line)}
+#gantt .vis-labelset .vis-label .vis-inner{padding:10px 10px 0 16px;width:120px;box-sizing:border-box}
+#gantt .vis-time-axis .vis-text{color:var(--sub);font-size:var(--type-meta);padding:0;text-align:center;box-sizing:border-box;line-height:1.1}
+#gantt .vis-time-axis .vis-text.vis-major{font-size:var(--type-meta);padding-left:4px;text-align:left}
+#gantt .vis-time-axis .vis-text.vis-saturday,#gantt .vis-time-axis .vis-text.vis-sunday{color:var(--faint)}
+#gantt .vis-time-axis .vis-grid.vis-minor{border-color:transparent}
+#gantt .vis-time-axis .vis-grid.vis-major{border-color:var(--line)}
+#gantt .vis-time-axis .vis-text.vis-minor{width:var(--dw);height:auto}
+/* 曜日の2段目のぶん、vis が測る1文字の高さを足す（軸の高さはこの測りから決まる） */
+#gantt .vis-time-axis .vis-text.vis-minor.vis-measure{padding-bottom:12px}
+#gantt .vis-time-axis .vis-text i{display:block;font-style:normal;font-size:10px;color:var(--faint)}
+#gantt .vis-time-axis .vis-text.now{color:var(--text);font-weight:600}
+
+/* 行の頭（アイコン＋名前だけ） */
+.gwho{display:flex;flex-direction:column;align-items:flex-start;gap:6px;word-break:break-all;font-size:var(--type-list-title);font-weight:600;line-height:1.3;min-height:66px}
+.gwho.rep span{color:var(--go)}
+.face{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;background:var(--panel2)}
+.anon-bg{fill:var(--panel3)}
+.anon-fg{fill:var(--faint)}
+
+/* 土日・休み・今日 */
+#gantt .vis-item.vis-background.we{background:color-mix(in srgb,var(--panel2) 60%,transparent);border:0}
+#gantt .vis-item.vis-background.hol{background:var(--panel2);background-image:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--line) 70%,transparent) 5px 6px);border:0}
+#gantt .vis-custom-time.today{background:var(--text);opacity:.55;width:2px;pointer-events:none;cursor:default}
+#gantt .vis-custom-time.today .vis-custom-time-marker{background:var(--text);color:var(--bg);font-size:10px;line-height:16px;padding:0 6px;border-radius:8px;top:0;transform:translateX(-50%);opacity:1}
+#gantt .vis-current-time{display:none}
+
+/* 棒 */
+#gantt .vis-item.gbar{height:22px;box-sizing:border-box;border-radius:4px;border:1px solid;font-size:var(--type-meta);line-height:20px;color:var(--text);cursor:pointer;transition:opacity .15s}
+#gantt .vis-item.gbar .vis-item-overflow{overflow:visible}
+#gantt .vis-item.gbar .vis-item-content{padding:0;display:block;width:100%;position:static}
+#gantt .vis-item.gbar .in{display:block;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gantt .vis-item.gbar .out{position:absolute;left:calc(100% + 6px);top:0;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+#gantt .vis-item.gbar .out.left{left:auto;right:calc(100% + 8px)}
+#gantt .vis-item.gbar.has-pre::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-3px;border:3px solid transparent;border-left:4px solid var(--faint)}
+#gantt .vis-item.vis-selected{z-index:3}
+#gantt .vis-item.gbar.on{box-shadow:0 0 0 2px var(--link)}
+#gantt.sel .vis-item.gbar:not(.on,.near){opacity:.38}
+.s-plan,#gantt .vis-item.s-plan{background:var(--panel3);border-color:var(--rb-edge)}
+.s-doing,#gantt .vis-item.s-doing{background:color-mix(in srgb,var(--run) 24%,var(--panel));border-color:var(--run)}
+.s-doing::before,#gantt .vis-item.s-doing::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:3px;border-radius:4px 0 0 4px;background:var(--run);animation:breathe 2.4s ease-in-out infinite}
+.s-done,#gantt .vis-item.s-done{background:color-mix(in srgb,var(--done) 16%,var(--panel));border-color:color-mix(in srgb,var(--done) 55%,transparent)}
+#gantt .s-done,#gantt .s-done .out{color:var(--sub)}
+.s-late,#gantt .vis-item.s-late{background:color-mix(in srgb,var(--blocked) 20%,var(--panel));border-color:var(--blocked)}
+@keyframes breathe{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.s-doing::before{animation:none}}
+
+/* 判断の◆ */
+#gantt .vis-item.dec{height:14px;background:none;border:0;cursor:pointer}  /* 段の間 22px＝高さ 14px＋縦の余白 8px（design/states.html） */
+#gantt .vis-item.dec .vis-dot{display:none}
+#gantt .vis-item.dec .vis-item-content{display:flex;align-items:center;gap:6px;padding:0;font-size:var(--type-meta);color:var(--sub);white-space:nowrap}
+#gantt .vis-item.dec span{display:inline-flex;align-items:center;gap:6px}
+#gantt .vis-item.dec .vis-item-content>span{margin-left:-5px}  /* ◆の中心を日の真ん中に（vis が content の margin-left を 0 で上書きするため内側で寄せる） */
+#gantt .vis-item.dec.rep .vis-item-content>span{margin-left:-6px}
+#gantt .vis-item.dec .nm{display:block;min-width:0;line-height:18px;overflow:hidden;text-overflow:ellipsis}
+#gantt .vis-item.dec i{display:inline-block;width:10px;height:10px;transform:rotate(45deg);box-sizing:border-box;border:1.5px solid var(--sub);background:var(--panel);flex:none}
+#gantt .vis-item.dec.rep i{width:12px;height:12px;border:0;background:var(--go)}
+#gantt .vis-item.dec.rep span{color:var(--go);font-weight:600}
+/* かざした時の全文の吹き出し（design/states.html の .tip: 最大 280px・折り返す） */
+#gantt .vis-tooltip{max-width:280px;white-space:normal;padding:4px 8px;border:0;border-radius:6px;background:var(--text);color:var(--bg);font-family:inherit;font-size:var(--type-meta);line-height:1.4;box-shadow:none}
+
+/* 依存の矢印（ふだんは隠し、押した作業の前後だけ出す） */
+#gantt .deps path{stroke:var(--link)!important;stroke-width:1.6px!important;opacity:0;transition:opacity .15s}
+#gantt .deps path.on{opacity:1}
+#gantt .deps,#gantt .deps path{pointer-events:none!important}
+#gantt .deps marker path{fill:var(--link)!important;opacity:1}
+
+/* 詳細（幕を張らない窓。開いたまま計画を操作できる） */
+/* 位置は app.js の placeDialog が left/top で置く（見出しでつかんで動かせる） */
+/* 地は --panel と --panel2 の間（紙ではクリーム、暗い画面では一段明るい面）、
+   薄い縁・深い影・外側の淡い輪で後ろのガントから浮かせる。見出しの文字（前・次・判断・メモ・カード）は出さない */
+dialog.dlg{position:fixed;inset:auto;margin:0;z-index:100;width:min(520px,calc(100% - 32px));max-width:none;max-height:72vh;overflow:auto;padding:0;color:var(--text);box-sizing:border-box;
+  background:color-mix(in srgb,var(--panel) 55%,var(--panel2));border:1px solid color-mix(in srgb,var(--text) 16%,transparent);border-radius:18px;
+  box-shadow:0 28px 70px rgba(10,14,22,.34),0 6px 18px rgba(10,14,22,.20);outline:6px solid color-mix(in srgb,var(--panel) 55%,transparent)}
+/* 暗い画面では地を一段明るい面にし、外側の輪を淡い光にする（--bg・--panel と同じ暗さに沈まないように） */
+:root:not([data-theme="paper"]) dialog.dlg{background:color-mix(in srgb,var(--panel2) 60%,var(--panel3));outline-color:color-mix(in srgb,var(--text) 6%,transparent)}
+dialog.dlg .x{position:absolute;right:14px;top:12px;z-index:1;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--sub);background:color-mix(in srgb,var(--text) 6%,transparent);border:0;font-size:18px;cursor:pointer}
+dialog.dlg .dlg-head{cursor:move;touch-action:none;user-select:none;padding:20px 22px 16px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,var(--panel3) 0%,transparent 100%)}
+dialog.dlg h2{font-size:var(--type-heading-sm);line-height:1.45;margin:0;padding-right:40px}
+dialog.dlg .code{display:inline-block;vertical-align:2px;font-size:var(--type-badge);font-weight:var(--fw-strong);color:var(--sub);padding:1px 7px;border-radius:6px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+dialog.dlg .meta{display:flex;align-items:center;gap:8px 10px;margin-top:12px;flex-wrap:wrap}
+dialog.dlg .meta .face{width:26px;height:26px;box-shadow:0 0 0 2px var(--panel)}
+dialog.dlg .who{font-size:var(--type-meta);font-weight:var(--fw-strong)}
+dialog.dlg .who.rep{color:var(--go)}
+dialog.dlg .dchip{display:inline-flex;align-items:baseline;gap:3px;padding:3px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:var(--type-meta);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums}
+dialog.dlg .dchip small{font-size:var(--type-badge);color:var(--sub);font-weight:var(--fw-body)}
+dialog.dlg .tags{margin-left:auto;display:flex;gap:8px;flex:none}
+.gst{font-size:var(--type-meta);padding:1px 8px;border-radius:10px;border:1px solid}
+dialog.dlg .gst{padding:3px 9px;border-radius:999px;background:var(--panel)}
+.t-plan{color:var(--sub);border-color:var(--rb-edge)}
+.t-doing{color:var(--run);border-color:var(--run)}
+.t-done{color:var(--done);border-color:var(--done)}
+.t-late{color:var(--blocked);border-color:var(--blocked)}
+dialog.dlg .dlg-body{padding:16px 22px 20px;display:grid;gap:16px}
+dialog.dlg a{color:var(--link);cursor:pointer}
+/* 前→この作業→次（縦の線と点） */
+dialog.dlg .flow{position:relative;padding-left:22px}
+dialog.dlg .flow::before{content:"";position:absolute;left:6px;top:10px;bottom:10px;width:2px;background:color-mix(in srgb,var(--link) 40%,var(--panel))}
+dialog.dlg .step{position:relative;font-size:var(--type-secondary);line-height:1.5;padding:4px 0}
+dialog.dlg .step::before{content:"";position:absolute;left:-20px;top:10px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--panel);border:2px solid color-mix(in srgb,var(--link) 55%,var(--panel))}
+dialog.dlg .step a{text-decoration:none}
+dialog.dlg .step.me{height:22px;padding:0}
+dialog.dlg .step.me::before{left:-21px;top:5px;width:12px;height:12px;background:var(--link);border-color:var(--panel);box-shadow:0 0 0 2px var(--link)}
+/* 判断（◆と名前を1行ずつ。決める人の判断は塗り、ほかは白抜き） */
+dialog.dlg .dec{display:grid;gap:6px}
+dialog.dlg .drow{display:flex;align-items:center;gap:10px;padding:2px 0 2px 1px;color:var(--go);font-size:var(--type-meta);text-decoration:none}
+dialog.dlg .drow::before{content:"";width:9px;height:9px;box-sizing:border-box;border:1.5px solid var(--go);transform:rotate(45deg);flex:none}
+dialog.dlg .drow.rep::before{background:var(--go)}
+dialog.dlg .dtasks{margin:2px 0 6px 20px;font-size:var(--type-meta)}
+/* メモ（頭の時刻を大きく、続く文を横に1行で並べる） */
+dialog.dlg .memo{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+dialog.dlg .memo b{font-size:26px;line-height:1.2;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--link);flex:none}
+dialog.dlg .memo span{font-size:var(--type-secondary);line-height:1.5;min-width:0}
+dialog.dlg .dlg-card{font-size:var(--type-meta);color:var(--sub)}
+/* 前後の作業: 頭にその作業の色の小さな棒（押すと窓がその場で替わる） */
+dialog.dlg .task-link{display:inline-flex;align-items:center;gap:8px}
+dialog.dlg .tbar{position:relative;display:inline-block;width:16px;height:7px;box-sizing:border-box;border:1px solid;border-radius:3px;flex:none;overflow:hidden}
+dialog.dlg .tbar.s-doing::before{display:none}
+/* カードの題: カードの形のアイコン付きの枠の札（押すと FLEET のカードが開く） */
+dialog.dlg .dlg-card .card-link{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:6px 12px 6px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--link) 45%,var(--line));background:var(--panel);text-decoration:none;font-size:var(--type-secondary);line-height:1.4}
+dialog.dlg .dlg-card .card-link:hover{background:color-mix(in srgb,var(--link) 10%,var(--panel))}
+dialog.dlg .card-ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+dialog.dlg .drift-note{color:var(--blocked)}
+dialog.dlg .sub{color:var(--sub)}
+
+@media (max-width:600px){
+  main{padding:16px 16px 96px}
+  #gantt .vis-labelset .vis-label .vis-inner{width:76px;padding:10px 6px 0 10px}
+  .gwho{font-size:var(--type-meta)}
+  .rep-list li{flex-wrap:wrap;gap:4px 10px}
+  .plans{grid-template-columns:1fr}
+  #gantt .vis-time-axis .vis-text i{display:none}
+  .glegend .zoom,.gscroll{display:none}
+}
+
+/* 継続課題の枠（app.js issuePanel・確定見本 gantt.html の「足す CSS」）。行の頭は 名前・持ち主・止まっている印 の3つだけ */
+.ci{padding:16px 0 10px}  /* --dw・--name・--next・--w は .ci-grid に app.js が書く */
+.ci>h2{padding:0 16px}
+.ci .glegend{padding:0 16px}
+.ci-scroll{overflow-x:auto;overscroll-behavior-x:contain;border-top:1px solid var(--line)}
+.ci-grid{display:grid;grid-template-columns:var(--name) var(--w) var(--next);min-width:max-content}
+.ci-grid>*{border-bottom:1px solid var(--line);box-sizing:border-box}
+.ci-grid>:nth-last-child(-n+3){border-bottom:0}
+.ci-name,.ci-corner{position:sticky;left:0;z-index:3;background:var(--panel);border-right:1px solid var(--line)}
+.ci-next,.ci-nexth{position:sticky;right:0;z-index:3;background:var(--panel);border-left:1px solid var(--line)}
+.ci-nexth{display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:var(--type-meta);color:var(--sub)}
+/* 行の頭: 顔（持ち主）・名前・停止中 */
+.ci-name{display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;min-height:52px}
+.ci-name .face{width:26px;height:26px}
+.ci-name .ci-title{color:var(--text);text-decoration:none;cursor:pointer;font-size:var(--type-list-title);font-weight:600;line-height:1.35;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ci-stop{flex:none;margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--blocked)}  /* 帯の頭の点と同じ印 */
+/* 休止の課題: 行を薄くし、止まっている印を出さない（終了の課題は行ごと出さない） */
+.ci-row-rest{opacity:.42}
+/* 日付の頭（gantt-design の .head・.dh と同じ寸法） */
+.ci-head{position:relative;height:46px}
+.ci-head .mon{position:absolute;top:2px;font-size:var(--type-meta);color:var(--sub);padding-left:4px;white-space:nowrap}
+.ci-head .dh{position:absolute;top:20px;width:var(--dw);text-align:center;font-size:var(--type-meta);line-height:1.1;color:var(--sub);font-variant-numeric:tabular-nums}
+.ci-head .dh b{display:block;font-weight:400}
+.ci-head .dh i{display:block;font-style:normal;font-size:10px;color:var(--faint)}
+.ci-head .dh.we b{color:var(--faint)}
+.ci-head .dh.now b{color:var(--text);font-weight:600}
+/* 線表の1行 */
+.ci-tl{position:relative}
+.ci-tl .we{position:absolute;top:0;bottom:0;width:var(--dw);background:color-mix(in srgb,var(--panel2) 60%,transparent)}
+.ci-tl .today{position:absolute;top:0;bottom:0;width:2px;background:var(--text);opacity:.55;z-index:1}
+.ci-tl .gbar{position:absolute;cursor:pointer;z-index:2;height:22px;box-sizing:border-box;border-radius:4px;border:1px solid;font-size:var(--type-meta);line-height:20px;color:var(--text);white-space:nowrap}
+.ci-tl .gbar .in{display:block;padding:0 6px;overflow:hidden;text-overflow:ellipsis}
+.ci-tl .gbar .out{position:absolute;left:calc(100% + 6px);top:0;color:var(--text)}
+.ci-tl .s-done .out{color:var(--sub)}
+/* 「次の一手」: 日付の無い子カードを点で並べる（色は棒と同じ状態の色。押すとそのカード） */
+.ci-next{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:7px;padding:8px 10px}
+.ci-next i{width:11px;height:11px;border-radius:50%;box-sizing:border-box;border:1.5px solid;cursor:pointer}
+.ci-next i.s-plan{background:var(--panel3);border-color:var(--rb-edge)}
+.ci-next i.s-doing{background:var(--run);border-color:var(--run)}
+.ci-next i.s-doing::before{display:none}
+.ci-next i.s-stop{background:var(--blocked);border-color:var(--blocked)}
+.glegend .sw.dot{width:11px;height:11px;border-radius:50%}
+@media (max-width:600px){
+  .ci-name{padding:8px 8px 8px 10px;flex-wrap:wrap;gap:4px 8px;align-content:center}
+  .ci-name .face{width:22px;height:22px}
+  .ci-name .ci-title{font-size:var(--type-meta);flex-basis:100%;order:2}
+  .ci-stop{margin-left:auto}
+  .ci-head .dh i{display:none}
+  .ci-head .dh:not(.mo,.now) b{visibility:hidden}
+  .ci-nexth{font-size:var(--type-badge)}
+}

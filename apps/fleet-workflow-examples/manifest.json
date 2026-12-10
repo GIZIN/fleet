@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "app_id": "fleet-workflow-examples",
+  "name": "模範チームの業務テンプレート",
+  "templates": [
+    "templates/fleet-example-research-writing-v1/template.json",
+    "templates/fleet-example-implementation-v1/template.json",
+    "templates/fleet-example-back-office-v1/template.json"
+  ]
+}

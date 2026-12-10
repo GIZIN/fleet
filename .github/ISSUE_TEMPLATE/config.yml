@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 公式ドキュメント（仕様・設定方法の確認）
+    url: https://gizin.ai/docs
+    about: GIZIN FLEET の使い方・会社設定・カスタムアプリの仕様はこちらをご確認ください（Issue での個別質問サポートは行っていません）。
